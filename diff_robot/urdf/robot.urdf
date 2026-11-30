@@ -1,0 +1,310 @@
+<?xml version="1.0"?>
+<!-- Лабораторная работа №1. Вариант 6 «Маневренный».
+     Корпус 0.35 x 0.28 x 0.06 м, 1.6 кг, оранжевый
+     Колёса: r = 0.07 м, толщина 0.035 м, 0.16 кг, зелёные, расстояние между колёсами 0.25 м
+     Кастеры: r = 0.02 м
+     Трение колёс: mu1 = 5.0, mu2 = 5.0, fdir1 = 0 1 0 -->
+<robot name="diff_robot">
+
+  <!-- МАТЕРИАЛЫ -->
+  <material name="orange">
+    <color rgba="1.0 0.5 0.0 1.0"/>
+  </material>
+  <material name="green">
+    <color rgba="0.0 0.7 0.1 1.0"/>
+  </material>
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1.0"/>
+  </material>
+
+  <!-- БАЗОВАЯ ПЛАТФОРМА
+       Инерция корпуса по формулам (m = 1.6, a = 0.35, b = 0.28, c = 0.06):
+       ixx = m/12*(b^2 + c^2), iyy = m/12*(a^2 + c^2), izz = m/12*(a^2 + b^2) -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.35 0.28 0.06"/>
+      </geometry>
+      <origin xyz="0 0 0.03"/>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.35 0.28 0.06"/>
+      </geometry>
+      <origin xyz="0 0 0.03"/>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.03"/>
+      <mass value="1.6"/>
+      <inertia ixx="0.010933" ixy="0" ixz="0" iyy="0.016813" iyz="0" izz="0.026787"/>
+    </inertial>
+  </link>
+
+  <!-- ЛЕВОЕ КОЛЕСО
+       Инерция цилиндра (m = 0.16, r = 0.07, l = 0.035):
+       iyy = m*r^2/2, ixx = izz = m/12*(3*r^2 + l^2) -->
+  <link name="left_wheel">
+    <visual>
+      <geometry>
+        <cylinder radius="0.07" length="0.035"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <material name="green"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.07" length="0.035"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.16"/>
+      <inertia ixx="0.000212" ixy="0" ixz="0" iyy="0.000392" iyz="0" izz="0.000212"/>
+    </inertial>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="-0.10 0.125 0.02" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="10" velocity="10"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ПРАВОЕ КОЛЕСО -->
+  <link name="right_wheel">
+    <visual>
+      <geometry>
+        <cylinder radius="0.07" length="0.035"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <material name="green"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.07" length="0.035"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.16"/>
+      <inertia ixx="0.000212" ixy="0" ixz="0" iyy="0.000392" iyz="0" izz="0.000212"/>
+    </inertial>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="-0.10 -0.125 0.02" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="10" velocity="10"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ВЕДОМОЕ КОЛЕСО ЛЕВОЕ (кастер, сфера r = 0.02; I = 2/5*m*r^2) -->
+  <link name="caster_left">
+    <visual>
+      <geometry>
+        <sphere radius="0.02"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.02"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.000008" ixy="0" ixz="0" iyy="0.000008" iyz="0" izz="0.000008"/>
+    </inertial>
+  </link>
+
+  <joint name="caster_left_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_left"/>
+    <origin xyz="0.10 0.08 -0.03"/>
+  </joint>
+
+  <!-- ВЕДОМОЕ КОЛЕСО ПРАВОЕ -->
+  <link name="caster_right">
+    <visual>
+      <geometry>
+        <sphere radius="0.02"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.02"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.000008" ixy="0" ixz="0" iyy="0.000008" iyz="0" izz="0.000008"/>
+    </inertial>
+  </link>
+
+  <joint name="caster_right_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_right"/>
+    <origin xyz="0.10 -0.08 -0.03"/>
+  </joint>
+
+  <!-- ЛИДАР: звено -->
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.05" length="0.04"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.05" length="0.04"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <!-- ЛИДАР: соединение с корпусом -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0.12" rpy="0 0 0"/> <!-- Лидар на верхней панели робота -->
+  </joint>
+
+  <!-- ПЛАГИН ДИФФЕРЕНЦИАЛЬНОГО ПРИВОДА -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::v8::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.25</wheel_separation>
+      <wheel_radius>0.07</wheel_radius>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <tf_topic>/tf</tf_topic>
+      <odom_publish_frequency>20</odom_publish_frequency>
+      <update_rate>100</update_rate>
+    </plugin>
+  </gazebo>
+
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <topic>/scan</topic>
+      <frame_id>lidar_link</frame_id>             <!-- ДЛЯ ROS2 -->
+      <gz_frame_id>lidar_link</gz_frame_id>  <!-- ДЛЯ GAZEBO -->
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>90</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.15</min>
+          <max>10.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- МАТЕРИАЛЫ ДЛЯ GAZEBO -->
+  <gazebo reference="base_link">
+    <material>Gazebo/Orange</material>
+  </gazebo>
+
+  <gazebo reference="left_wheel">
+    <material>Gazebo/Green</material>
+  </gazebo>
+
+  <gazebo reference="right_wheel">
+    <material>Gazebo/Green</material>
+  </gazebo>
+
+  <gazebo reference="caster_left">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+
+  <gazebo reference="caster_right">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+
+  <!-- ПАРАМЕТРЫ ТРЕНИЯ КОЛЁС (вариант 6) -->
+  <gazebo reference="left_wheel">
+    <mu1 value="5.0"/>
+    <mu2 value="5.0"/>
+    <kp value="1000000.0"/>
+    <kd value="100.0"/>
+    <minDepth value="0.001"/>
+    <maxVel value="0.0"/>
+    <fdir1 value="0 1 0"/>
+  </gazebo>
+
+  <gazebo reference="right_wheel">
+    <mu1 value="5.0"/>
+    <mu2 value="5.0"/>
+    <kp value="1000000.0"/>
+    <kd value="100.0"/>
+    <minDepth value="0.001"/>
+    <maxVel value="0.0"/>
+    <fdir1 value="0 1 0"/>
+  </gazebo>
+
+  <!-- ПАРАМЕТРЫ ДЛЯ КАСТЕРОВ (нулевое трение) -->
+  <gazebo reference="caster_left">
+    <mu1 value="0.0"/>
+    <mu2 value="0.0"/>
+    <kp value="100000.0"/>
+    <kd value="1.0"/>
+    <minDepth value="0.001"/>
+    <maxVel value="0.0"/>
+  </gazebo>
+
+  <gazebo reference="caster_right">
+    <mu1 value="0.0"/>
+    <mu2 value="0.0"/>
+    <kp value="100000.0"/>
+    <kd value="1.0"/>
+    <minDepth value="0.001"/>
+    <maxVel value="0.0"/>
+  </gazebo>
+
+</robot>

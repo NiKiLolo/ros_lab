@@ -1,0 +1,304 @@
+<?xml version="1.0" ?>
+<sdf version="1.7">
+  <world name="default">
+
+    <!-- Системные плагины Gazebo Sim: без них не работают физика, спавн и GUI -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre</render_engine>
+    </plugin>
+
+    <!-- Освещение -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.5 0.5 0.5 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Земля: плоскость 20 x 20 м -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>20 20</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>20 20</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.3 0.5 0.3 1</ambient>
+            <diffuse>0.3 0.5 0.3 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ОБЪЕКТ 1: КУБ z = 1.5 = высота/2: куб стоит на земле -->
+    <model name="obstacle_cube">
+      <static>true</static>
+      <pose>2.5 1.4 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>3.0 3.0 3.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>3.0 3.0 3.0</size></box></geometry>
+          <material>
+            <ambient>0.9 0.9 0.1 1</ambient>
+            <diffuse>0.9 0.9 0.1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ОБЪЕКТ 2: ЦИЛИНДР r=1.6 (по заданию 3.2, уменьшен по пропорциям схемы), h=2.2, оранжевый, (-5.0; 4.0). z = 1.1 = h/2 -->
+    <model name="obstacle_cylinder">
+      <static>true</static>
+      <pose>-5.0 4.0 1.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>1.6</radius><length>2.2</length></cylinder></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>1.6</radius><length>2.2</length></cylinder></geometry>
+          <material>
+            <ambient>1.0 0.5 0.0 1</ambient>
+            <diffuse>1.0 0.5 0.0 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ОБЪЕКТ 3: СФЕРА r=1.8 (по заданию 3.7, уменьшена по пропорциям схемы), голубая, (3.5; -5.0). z = 1.8 = r -->
+    <model name="obstacle_sphere">
+      <static>true</static>
+      <pose>3.5 -5.0 1.8 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><sphere><radius>1.8</radius></sphere></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><sphere><radius>1.8</radius></sphere></geometry>
+          <material>
+            <ambient>0.4 0.7 1.0 1</ambient>
+            <diffuse>0.4 0.7 1.0 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ОБЪЕКТ 4: СТЕНА-1 0.2x9.0x1.8, красная, (-3.2; -5.0). z = 0.9 = h/2 -->
+    <model name="obstacle_wall_1">
+      <static>true</static>
+      <pose>-3.2 -5.0 0.9 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.2 9.0 1.8</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 9.0 1.8</size></box></geometry>
+          <material>
+            <ambient>0.8 0.1 0.1 1</ambient>
+            <diffuse>0.8 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ОБЪЕКТ 5: СТЕНА-2 5.5x0.3x2.0, фиолетовая, (-2.4; 0.8). z = 1.0 = h/2 -->
+    <model name="obstacle_wall_2">
+      <static>true</static>
+      <pose>-2.4 0.8 1.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>5.5 0.3 2.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>5.5 0.3 2.0</size></box></geometry>
+          <material>
+            <ambient>0.6 0.2 0.8 1</ambient>
+            <diffuse>0.6 0.2 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ОБЪЕКТ 6: АНГАР-СТАРТ 2.5x2.5x2.0, коричневый, (8.0; -7.6). Проём смотрит в сторону -X (к центру мира) -->
+    <model name="hangar_start">
+      <static>true</static>
+      <pose>8.0 -7.6 0 0 0 0</pose>
+      <link name="link">
+        <collision name="back_collision" ><pose>1.2 0 1.0 0 0 0</pose>
+          <geometry><box><size>0.1 2.5 2.0</size></box></geometry>
+        </collision>
+        <visual name="back_visual"><pose>1.2 0 1.0 0 0 0</pose>
+          <geometry><box><size>0.1 2.5 2.0</size></box></geometry>
+          <material>
+            <ambient>0.55 0.35 0.15 1</ambient>
+            <diffuse>0.55 0.35 0.15 1</diffuse>
+          </material>
+        </visual>
+        <collision name="side_1_collision" ><pose>0 1.2 1.0 0 0 0</pose>
+          <geometry><box><size>2.5 0.1 2.0</size></box></geometry>
+        </collision>
+        <visual name="side_1_visual"><pose>0 1.2 1.0 0 0 0</pose>
+          <geometry><box><size>2.5 0.1 2.0</size></box></geometry>
+          <material>
+            <ambient>0.55 0.35 0.15 1</ambient>
+            <diffuse>0.55 0.35 0.15 1</diffuse>
+          </material>
+        </visual>
+        <collision name="side_2_collision" ><pose>0 -1.2 1.0 0 0 0</pose>
+          <geometry><box><size>2.5 0.1 2.0</size></box></geometry>
+        </collision>
+        <visual name="side_2_visual"><pose>0 -1.2 1.0 0 0 0</pose>
+          <geometry><box><size>2.5 0.1 2.0</size></box></geometry>
+          <material>
+            <ambient>0.55 0.35 0.15 1</ambient>
+            <diffuse>0.55 0.35 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ОБЪЕКТ 7: АНГАР-ФИНИШ 2.5x2.5x2.0, синий, (-8.0; -7.6). Проём смотрит в сторону +X (к центру мира) -->
+    <model name="hangar_finish">
+      <static>true</static>
+      <pose>-8.0 -7.6 0 0 0 0</pose>
+      <link name="link">
+        <collision name="back_collision" ><pose>-1.2 0 1.0 0 0 0</pose>
+          <geometry><box><size>0.1 2.5 2.0</size></box></geometry>
+        </collision>
+        <visual name="back_visual"><pose>-1.2 0 1.0 0 0 0</pose>
+          <geometry><box><size>0.1 2.5 2.0</size></box></geometry>
+          <material>
+            <ambient>0.1 0.2 0.9 1</ambient>
+            <diffuse>0.1 0.2 0.9 1</diffuse>
+          </material>
+        </visual>
+        <collision name="side_1_collision" ><pose>0 1.2 1.0 0 0 0</pose>
+          <geometry><box><size>2.5 0.1 2.0</size></box></geometry>
+        </collision>
+        <visual name="side_1_visual"><pose>0 1.2 1.0 0 0 0</pose>
+          <geometry><box><size>2.5 0.1 2.0</size></box></geometry>
+          <material>
+            <ambient>0.1 0.2 0.9 1</ambient>
+            <diffuse>0.1 0.2 0.9 1</diffuse>
+          </material>
+        </visual>
+        <collision name="side_2_collision" ><pose>0 -1.2 1.0 0 0 0</pose>
+          <geometry><box><size>2.5 0.1 2.0</size></box></geometry>
+        </collision>
+        <visual name="side_2_visual"><pose>0 -1.2 1.0 0 0 0</pose>
+          <geometry><box><size>2.5 0.1 2.0</size></box></geometry>
+          <material>
+            <ambient>0.1 0.2 0.9 1</ambient>
+            <diffuse>0.1 0.2 0.9 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ГРАНИЦЫ МИРА: четыре стены высотой 1 м, внутренняя грань на расстоянии 10 м от центра -->
+    <!-- Граница +X -->
+    <model name="boundary_x_plus">
+      <static>true</static>
+      <pose>10.1 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.2 20.4 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 20.4 1.0</size></box></geometry>
+          <material>
+            <ambient>0.5 0.5 0.5 1</ambient>
+            <diffuse>0.5 0.5 0.5 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Граница -X -->
+    <model name="boundary_x_minus">
+      <static>true</static>
+      <pose>-10.1 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.2 20.4 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 20.4 1.0</size></box></geometry>
+          <material>
+            <ambient>0.5 0.5 0.5 1</ambient>
+            <diffuse>0.5 0.5 0.5 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Граница +Y -->
+    <model name="boundary_y_plus">
+      <static>true</static>
+      <pose>0 10.1 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>20.0 0.2 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>20.0 0.2 1.0</size></box></geometry>
+          <material>
+            <ambient>0.5 0.5 0.5 1</ambient>
+            <diffuse>0.5 0.5 0.5 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Граница -Y -->
+    <model name="boundary_y_minus">
+      <static>true</static>
+      <pose>0 -10.1 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>20.0 0.2 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>20.0 0.2 1.0</size></box></geometry>
+          <material>
+            <ambient>0.5 0.5 0.5 1</ambient>
+            <diffuse>0.5 0.5 0.5 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Физика (движок DART выбирается в launch-файле) -->
+    <physics name="default_physics" default="true" type="dart">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+
+    <!-- Настройки визуализации -->
+    <scene>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+  </world>
+</sdf>
